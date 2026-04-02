@@ -2,379 +2,570 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ben's Budget 2026</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BudgetLog">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a18" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>BudgetLog</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg:#f9f9f7; --surface:#ffffff; --surface2:#f1efe8;
-    --border:rgba(0,0,0,0.10); --border2:rgba(0,0,0,0.18);
-    --text:#1a1a18; --text2:#5f5e5a; --text3:#888780;
-    --green:#1d9e75; --green-bg:#e1f5ee; --green-t:#085041;
-    --blue:#185fa5; --blue-bg:#e6f1fb; --blue-t:#0c447c;
-    --amber:#ba7517; --amber-bg:#faeeda; --amber-t:#633806;
-    --red:#a32d2d; --red-bg:#fcebeb;
-    --purple:#534ab7; --purple-bg:#eeedfe; --purple-t:#3c3489;
-    --radius:10px; --radius-sm:6px;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#f7f7f5;--surface:#ffffff;--surface2:#f1efe8;--surface3:#e8e6de;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --green:#1d9e75;--green-bg:#e1f5ee;--green-t:#085041;--green-d:#0f6e56;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--blue-t:#0c447c;
+  --red:#a32d2d;--red-bg:#fcebeb;--red-t:#791f1f;
+  --amber:#ba7517;--amber-bg:#faeeda;--amber-t:#633806;
+  --purple:#534ab7;--purple-bg:#eeedfe;--purple-t:#3c3489;
+  --r:12px;--r-sm:8px;--r-xs:6px;
+  --nav-h:64px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--surface:#242422;--surface2:#2c2c2a;--surface3:#363634;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+    --text:#e8e6de;--text2:#b4b2a9;--text3:#73726c;
+    --green-bg:#085041;--green-t:#9fe1cb;
+    --blue-bg:#0c447c;--blue-t:#b5d4f4;
+    --red-bg:#791f1f;--red-t:#f7c1c1;
+    --amber-bg:#633806;--amber-t:#fac775;
+    --purple-bg:#3c3489;--purple-t:#cecbf6;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#1a1a18; --surface:#242422; --surface2:#2c2c2a;
-      --border:rgba(255,255,255,0.10); --border2:rgba(255,255,255,0.18);
-      --text:#e8e6de; --text2:#b4b2a9; --text3:#73726c;
-      --green-bg:#085041; --green-t:#9fe1cb;
-      --blue-bg:#0c447c; --blue-t:#b5d4f4;
-      --amber-bg:#633806; --amber-t:#fac775;
-      --red-bg:#791f1f; --purple-bg:#3c3489; --purple-t:#cecbf6;
-    }
-  }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); font-size:14px; line-height:1.5; }
-  header { background:var(--surface); border-bottom:0.5px solid var(--border2); padding:1rem 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  header h1 { font-size:17px; font-weight:500; }
-  header span { font-size:12px; color:var(--text3); }
-  nav { background:var(--surface); border-bottom:0.5px solid var(--border); display:flex; overflow-x:auto; }
-  nav button { background:none; border:none; border-bottom:2px solid transparent; padding:10px 18px; font-size:13px; color:var(--text2); cursor:pointer; white-space:nowrap; font-family:inherit; }
-  nav button.active { color:var(--text); border-bottom-color:var(--text); font-weight:500; }
-  nav button:hover { color:var(--text); }
-  main { max-width:900px; margin:0 auto; padding:1.25rem 1rem; display:flex; flex-direction:column; gap:1.25rem; }
-  .card { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:1.25rem; }
-  .card-title { font-size:13px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:1rem; }
-  .metric-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
-  @media(max-width:600px){.metric-grid{grid-template-columns:repeat(2,1fr);}}
-  .metric { background:var(--surface2); border-radius:var(--radius-sm); padding:0.9rem; }
-  .metric label { display:block; font-size:11px; color:var(--text3); margin-bottom:4px; }
-  .metric .val { font-size:20px; font-weight:500; }
-  .metric .sub { font-size:11px; color:var(--text3); margin-top:3px; }
-  .metric.green { background:var(--green-bg); } .metric.green .val { color:var(--green-t); }
-  .metric.blue  { background:var(--blue-bg);  } .metric.blue .val  { color:var(--blue-t);  }
-  .metric.amber { background:var(--amber-bg); } .metric.amber .val { color:var(--amber-t); }
-  .metric.red   { background:var(--red-bg);   } .metric.red .val   { color:var(--red);     }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; font-size:11px; color:var(--text3); padding:6px 10px; border-bottom:0.5px solid var(--border2); background:var(--surface2); font-weight:500; }
-  td { padding:7px 10px; border-bottom:0.5px solid var(--border); color:var(--text); }
-  .cat-row td { font-weight:500; padding-top:12px; padding-bottom:4px; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text2); border-bottom:0.5px solid var(--border2); }
-  .sub-row td { font-weight:500; background:var(--surface2); font-size:12px; }
-  .total-row td { font-weight:500; background:var(--green-bg); color:var(--green-t); border-bottom:none; }
-  .income-row td { font-weight:500; background:var(--surface2); }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  td.pos { color:var(--green); } td.neg { color:var(--red); }
-  td.inf { color:var(--blue); } td.purp { color:var(--purple-t); }
-  input[type=number] { width:90px; background:var(--surface2); border:0.5px solid var(--border2); border-radius:var(--radius-sm); padding:4px 8px; font-size:13px; color:var(--text); font-family:inherit; text-align:right; }
-  input[type=number]:focus { outline:none; border-color:var(--blue); }
-  input[type=number].over { border-color:var(--red); background:var(--red-bg); }
-  input[type=number].under { border-color:var(--green); background:var(--green-bg); }
-  .bar-wrap { background:var(--surface2); border-radius:4px; height:8px; overflow:hidden; margin-top:6px; }
-  .bar-fill { height:8px; border-radius:4px; transition:width 0.4s; }
-  .progress-item { margin-bottom:1rem; }
-  .progress-item:last-child { margin-bottom:0; }
-  .prog-header { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
-  .prog-label { font-weight:500; }
-  .prog-vals { color:var(--text2); font-size:12px; }
-  .loan-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:1rem; }
-  .loan-metric { background:var(--surface2); border-radius:var(--radius-sm); padding:0.85rem; text-align:center; }
-  .loan-metric label { display:block; font-size:11px; color:var(--text3); margin-bottom:4px; }
-  .loan-metric .val { font-size:17px; font-weight:500; }
-  .loan-metric.red-m { background:var(--red-bg); } .loan-metric.red-m .val { color:var(--red); }
-  .loan-metric.green-m { background:var(--green-bg); } .loan-metric.green-m .val { color:var(--green-t); }
-  .chart-wrap { position:relative; width:100%; height:220px; }
-  .tab-page { display:none; flex-direction:column; gap:1.25rem; }
-  .tab-page.active { display:flex; }
-  .btn { background:var(--surface); border:0.5px solid var(--border2); border-radius:var(--radius-sm); padding:7px 14px; font-size:13px; font-weight:500; cursor:pointer; color:var(--text); font-family:inherit; }
-  .btn:hover { background:var(--surface2); }
-  .btn.primary { background:var(--green); color:#fff; border-color:var(--green); }
-  .btn.primary:hover { opacity:0.9; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .badge { display:inline-block; font-size:10px; padding:1px 7px; border-radius:4px; font-weight:500; margin-left:6px; vertical-align:middle; }
-  .badge-amber { background:var(--amber-bg); color:var(--amber-t); }
-  .badge-green { background:var(--green-bg); color:var(--green-t); }
-  .badge-blue  { background:var(--blue-bg);  color:var(--blue-t);  }
-  .note-box { background:var(--surface2); border-radius:var(--radius-sm); padding:10px 14px; font-size:12px; color:var(--text2); line-height:1.6; }
-  .note-box.green { background:var(--green-bg); color:var(--green-t); }
-  .note-box.amber { background:var(--amber-bg); color:var(--amber-t); }
-  footer { text-align:center; font-size:11px; color:var(--text3); padding:2rem 1rem 3rem; }
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;display:flex;flex-direction:column;}
+
+/* ── Screens ── */
+#app{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:1rem 1rem calc(var(--nav-h) + var(--safe-b) + 1rem);display:none;flex-direction:column;gap:1rem;}
+.screen.active{display:flex;}
+.screen-header{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0 0.25rem;}
+.screen-title{font-size:22px;font-weight:500;}
+
+/* ── Bottom nav ── */
+#nav{height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--surface);border-top:0.5px solid var(--border2);display:flex;flex-shrink:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:none;color:var(--text3);font-size:10px;font-family:inherit;cursor:pointer;padding:8px 0;}
+.nav-btn.active{color:var(--green-d);}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r);padding:1.25rem;}
+.card-title{font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.875rem;}
+
+/* ── Metric ── */
+.metric-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.metric{background:var(--surface2);border-radius:var(--r-sm);padding:0.9rem;}
+.metric label{display:block;font-size:11px;color:var(--text3);margin-bottom:3px;}
+.metric .val{font-size:22px;font-weight:500;}
+.metric .sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.metric.green{background:var(--green-bg);}.metric.green .val{color:var(--green-t);}
+.metric.red{background:var(--red-bg);}.metric.red .val{color:var(--red-t);}
+.metric.blue{background:var(--blue-bg);}.metric.blue .val{color:var(--blue-t);}
+
+/* ── Progress bars ── */
+.cat-item{margin-bottom:1rem;}.cat-item:last-child{margin-bottom:0;}
+.cat-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.cat-name{font-size:14px;font-weight:500;}
+.cat-amounts{font-size:12px;color:var(--text3);}
+.bar-bg{height:7px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:7px;border-radius:4px;background:var(--green-d);transition:width 0.3s;}
+.bar-fill.over{background:var(--red);}
+.bar-fill.warn{background:var(--amber);}
+
+/* ── Log screen ── */
+.amount-display{text-align:center;padding:1.5rem 0 1rem;font-size:52px;font-weight:300;color:var(--text);letter-spacing:-1px;min-height:80px;}
+.amount-display .currency{font-size:28px;vertical-align:top;margin-top:10px;display:inline-block;color:var(--text3);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.key{background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r-sm);padding:16px;font-size:20px;font-weight:400;text-align:center;cursor:pointer;color:var(--text);border:none;font-family:inherit;transition:background 0.1s;}
+.key:active{background:var(--surface3);}
+.key.del{font-size:16px;color:var(--text2);}
+.key.zero{grid-column:span 2;}
+.key.submit{background:var(--green-d);color:#fff;font-size:16px;font-weight:500;}
+.key.submit:active{opacity:0.85;}
+
+.item-picker{display:flex;flex-direction:column;gap:0;}
+.picker-cat{margin-bottom:0.5rem;}
+.picker-cat-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:0.5rem 0 0.25rem;}
+.picker-items{display:flex;flex-wrap:wrap;gap:6px;}
+.picker-item{background:var(--surface2);border:0.5px solid var(--border2);border-radius:20px;padding:7px 14px;font-size:13px;color:var(--text2);cursor:pointer;font-family:inherit;transition:all 0.15s;}
+.picker-item:active{background:var(--surface3);}
+.picker-item.selected{background:var(--green-bg);border-color:var(--green-d);color:var(--green-t);font-weight:500;}
+
+.log-options{display:flex;gap:10px;align-items:center;}
+.toggle-wrap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);}
+.toggle{width:40px;height:24px;background:var(--surface3);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;border:none;flex-shrink:0;}
+.toggle.on{background:var(--green-d);}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.2s;}
+.toggle.on::after{transform:translateX(16px);}
+.date-input{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--r-xs);padding:7px 10px;font-size:13px;color:var(--text);font-family:inherit;flex:1;}
+.date-input:focus{outline:none;border-color:var(--green-d);}
+
+/* ── Transactions ── */
+.tx-group-label{font-size:12px;font-weight:500;color:var(--text3);padding:0.75rem 0 0.25rem;}
+.tx-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-sm);padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;transition:transform 0.2s;}
+.tx-item.swiping{transform:translateX(-80px);}
+.tx-left{display:flex;flex-direction:column;gap:2px;}
+.tx-label{font-size:14px;font-weight:500;}
+.tx-meta{font-size:12px;color:var(--text3);}
+.tx-amount{font-size:16px;font-weight:500;color:var(--red);}
+.tx-delete{position:absolute;right:0;top:0;bottom:0;width:80px;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:500;cursor:pointer;border-radius:0 var(--r-sm) var(--r-sm) 0;}
+.tx-recurring{display:inline-block;font-size:10px;background:var(--blue-bg);color:var(--blue-t);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+
+/* ── Settings ── */
+.setting-group{display:flex;flex-direction:column;gap:0;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:0.875rem 0;border-bottom:0.5px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:14px;}
+.setting-sub{font-size:12px;color:var(--text3);margin-top:1px;}
+.setting-val{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--r-xs);padding:6px 10px;font-size:14px;color:var(--text);font-family:inherit;width:90px;text-align:right;}
+.setting-val:focus{outline:none;border-color:var(--green-d);}
+.btn{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r-sm);padding:12px;font-size:14px;font-weight:500;color:var(--text);font-family:inherit;cursor:pointer;text-align:center;width:100%;}
+.btn:active{background:var(--surface2);}
+.btn.primary{background:var(--green-d);color:#fff;border-color:var(--green-d);}
+.btn.danger{color:var(--red);border-color:var(--red-bg);}
+.btn.danger:active{background:var(--red-bg);}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:all 0.25s;pointer-events:none;white-space:nowrap;z-index:999;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);}
+.empty svg{width:40px;height:40px;stroke:var(--text3);fill:none;margin:0 auto 0.75rem;display:block;}
+.empty p{font-size:14px;}
 </style>
 </head>
 <body>
-<header>
-  <h1>Ben's zero-based budget — 2026</h1>
-  <span>Start date: May 26, 2026 &nbsp;·&nbsp; Smalley Steel Ring &nbsp;·&nbsp; SE I</span>
-</header>
-<nav id="nav"></nav>
-<main>
-  <div id="page-dashboard" class="tab-page active"></div>
-  <div id="page-June"      class="tab-page"></div>
-  <div id="page-July"      class="tab-page"></div>
-  <div id="page-August"    class="tab-page"></div>
-  <div id="page-September" class="tab-page"></div>
-  <div id="page-October"   class="tab-page"></div>
-  <div id="page-November"  class="tab-page"></div>
-  <div id="page-December"  class="tab-page"></div>
-  <div id="page-loans"     class="tab-page"></div>
-  <div id="page-savings"   class="tab-page"></div>
-  <div id="page-roth"      class="tab-page"></div>
-</main>
-<footer>Ben's private budget tracker &nbsp;·&nbsp; 2026</footer>
+
+<div id="app">
+  <div id="screen-dashboard" class="screen active">
+    <div class="screen-header">
+      <div class="screen-title" id="dash-month">June 2026</div>
+      <div style="font-size:13px;color:var(--text3);" id="dash-date"></div>
+    </div>
+    <div class="metric-row" id="dash-metrics"></div>
+    <div class="card">
+      <div class="card-title">Spending by category</div>
+      <div id="dash-cats"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent activity</div>
+      <div id="dash-recent"></div>
+    </div>
+  </div>
+
+  <div id="screen-log" class="screen">
+    <div class="screen-header">
+      <div class="screen-title">Log expense</div>
+    </div>
+    <div class="amount-display"><span class="currency">$</span><span id="log-amount-display">0</span></div>
+    <div class="keypad">
+      <button class="key" onclick="kp('1')">1</button>
+      <button class="key" onclick="kp('2')">2</button>
+      <button class="key" onclick="kp('3')">3</button>
+      <button class="key" onclick="kp('4')">4</button>
+      <button class="key" onclick="kp('5')">5</button>
+      <button class="key" onclick="kp('6')">6</button>
+      <button class="key" onclick="kp('7')">7</button>
+      <button class="key" onclick="kp('8')">8</button>
+      <button class="key" onclick="kp('9')">9</button>
+      <button class="key del" onclick="kp('del')">⌫</button>
+      <button class="key zero" onclick="kp('0')">0</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:0.75rem;align-items:center;">
+      <input type="date" class="date-input" id="log-date">
+      <div class="toggle-wrap">
+        <button class="toggle" id="recurring-toggle" onclick="toggleRecurring()"></button>
+        <span>Recurring</span>
+      </div>
+    </div>
+    <div class="card" style="padding:1rem;">
+      <div class="card-title">Category</div>
+      <div class="item-picker" id="item-picker"></div>
+    </div>
+    <button class="key submit" onclick="submitLog()" style="margin-top:0.5rem;width:100%;padding:18px;border-radius:var(--r-sm);font-size:16px;">Save expense</button>
+  </div>
+
+  <div id="screen-transactions" class="screen">
+    <div class="screen-header">
+      <div class="screen-title">Transactions</div>
+      <button class="btn" style="width:auto;padding:6px 14px;font-size:13px;" onclick="exportCSV()">Export CSV</button>
+    </div>
+    <div id="tx-list"></div>
+  </div>
+
+  <div id="screen-settings" class="screen">
+    <div class="screen-header">
+      <div class="screen-title">Settings</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Budget amounts</div>
+      <div class="setting-group" id="budget-settings"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Data</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn" onclick="exportCSV()">Export all transactions to CSV</button>
+        <button class="btn danger" onclick="clearData()">Clear all data</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">About</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;">
+        BudgetLog v1.0 — personal budget tracker.<br>
+        Data stored locally on this device.<br>
+        Built for 2026 post-grad budget.
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav id="nav">
+  <button class="nav-btn active" onclick="switchScreen('dashboard',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" onclick="switchScreen('log',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Log
+  </button>
+  <button class="nav-btn" onclick="switchScreen('transactions',this)">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+    Transactions
+  </button>
+  <button class="nav-btn" onclick="switchScreen('settings',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+    Settings
+  </button>
+</nav>
+
+<div id="toast"></div>
+
 <script>
-const fmt = n => { const a=Math.abs(Math.round(n)); return (n<0?'-$':'$')+a.toLocaleString(); };
-const pct = (a,b) => b===0?0:Math.round(a/b*100);
-const NET_SALARY = Math.round(75000/12-8910/12-5793/12-2363/12-2000/12-3750/12);
-const GUARD=400, NET=NET_SALARY+GUARD;
-const BUDGET=[
-  {cat:'Income',   label:'Net salary (after tax, 401k, health)',   amt:NET_SALARY, income:true},
-  {cat:'Income',   label:'National Guard pay (ends Jun 2027)',      amt:GUARD,      income:true},
-  {cat:'Housing',  label:'Rent',                                    amt:-1650},
-  {cat:'Housing',  label:'Utilities',                               amt:-100},
-  {cat:'Housing',  label:'Internet',                                amt:-60},
-  {cat:'Commute',  label:'Gas — office week',                       amt:-40},
-  {cat:'Commute',  label:'Tolls — office week',                     amt:-15},
-  {cat:'Commute',  label:'Blue Line (Sun out + Fri return)',         amt:-5},
-  {cat:'Commute',  label:'Car insurance',                           amt:-100},
-  {cat:'Commute',  label:'Lyft/CTA (Chicago weekends)',              amt:-60},
-  {cat:'Food',     label:'Groceries (solo)',                         amt:-350},
-  {cat:'Dating',   label:'Dating budget (all-in flat)',              amt:-400},
-  {cat:'Personal', label:'Phone bill',                               amt:-80},
-  {cat:'Personal', label:'Gym membership',                           amt:-50},
-  {cat:'Personal', label:'Personal care & grooming',                 amt:-30},
-  {cat:'Personal', label:'Subscriptions',                            amt:-20},
-  {cat:'Lifestyle',label:'Clothing & shopping',                      amt:-80},
-  {cat:'Lifestyle',label:'Miscellaneous / buffer',                   amt:-100},
-  {cat:'Debt',     label:'Student loan (paid off May 2027)',          amt:-850},
-  {cat:'Savings',  label:'Emergency fund',                           amt:-250, savings:true},
-  {cat:'Savings',  label:'Down payment (paused until Jun 2027)',      amt:0,    savings:true},
-  {cat:'Savings',  label:'Roth IRA contribution',                    amt:-250, savings:true},
-  {cat:'Savings',  label:'Taxable brokerage / investing',            amt:-126, savings:true},
+const fmt = n => '$' + Math.abs(Math.round(n)).toLocaleString();
+const today = () => new Date().toISOString().split('T')[0];
+const monthKey = (d) => { const dt = new Date(d+'T00:00:00'); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; };
+const currentMonth = () => monthKey(today());
+const monthLabel = (key) => { const [y,m] = key.split('-'); return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}); };
+
+let BUDGET = [
+  {cat:'Housing',   label:'Rent',                   budget:1650},
+  {cat:'Housing',   label:'Utilities',               budget:100},
+  {cat:'Housing',   label:'Internet',                budget:60},
+  {cat:'Commute',   label:'Gas — office week',        budget:40},
+  {cat:'Commute',   label:'Tolls',                   budget:15},
+  {cat:'Commute',   label:'Blue Line',               budget:5},
+  {cat:'Commute',   label:'Car insurance',           budget:100},
+  {cat:'Commute',   label:'Lyft/CTA',               budget:60},
+  {cat:'Food',      label:'Groceries',               budget:350},
+  {cat:'Dating',    label:'Dating budget',           budget:400},
+  {cat:'Personal',  label:'Phone bill',              budget:80},
+  {cat:'Personal',  label:'Gym membership',          budget:50},
+  {cat:'Personal',  label:'Personal care',           budget:30},
+  {cat:'Personal',  label:'Subscriptions',           budget:20},
+  {cat:'Lifestyle', label:'Clothing & shopping',     budget:80},
+  {cat:'Lifestyle', label:'Miscellaneous',           budget:100},
+  {cat:'Debt',      label:'Student loan',            budget:850},
+  {cat:'Savings',   label:'Emergency fund',          budget:250},
+  {cat:'Savings',   label:'Roth IRA',                budget:250},
+  {cat:'Savings',   label:'Brokerage',               budget:126},
 ];
-const MONTHS=['June','July','August','September','October','November','December'];
-const TABS=['Dashboard',...MONTHS,'Loans','Savings','Roth IRA'];
-const totalIncome=BUDGET.filter(b=>b.income).reduce((s,b)=>s+b.amt,0);
-const totalExpenses=BUDGET.filter(b=>!b.income&&!b.savings).reduce((s,b)=>s+b.amt,0);
-const totalSavings=BUDGET.filter(b=>b.savings).reduce((s,b)=>s+b.amt,0);
-const remaining=totalIncome+totalExpenses+totalSavings;
-const actuals={};
-MONTHS.forEach(m=>{actuals[m]={};BUDGET.forEach((_,i)=>{actuals[m][i]='';});});
-function loadActuals(){try{const s=localStorage.getItem('ben_budget_actuals');if(s)Object.assign(actuals,JSON.parse(s));}catch(e){}}
-function saveActuals(){try{localStorage.setItem('ben_budget_actuals',JSON.stringify(actuals));}catch(e){}}
-loadActuals();
-function buildNav(){
-  const nav=document.getElementById('nav');
-  TABS.forEach(t=>{
-    const id=t==='Dashboard'?'dashboard':t==='Roth IRA'?'roth':t==='Loans'?'loans':t==='Savings'?'savings':t;
-    const btn=document.createElement('button');
-    btn.textContent=t; btn.dataset.page=id;
-    if(t==='Dashboard')btn.classList.add('active');
-    btn.onclick=()=>switchTab(id,btn); nav.appendChild(btn);
-  });
+
+let transactions = [];
+let logAmount = '';
+let logRecurring = false;
+let selectedItem = null;
+
+function load() {
+  try {
+    const b = localStorage.getItem('bl_budget');
+    const t = localStorage.getItem('bl_transactions');
+    if (b) BUDGET = JSON.parse(b);
+    if (t) transactions = JSON.parse(t);
+  } catch(e) {}
 }
-function switchTab(id,btn){
-  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+id).classList.add('active');
+
+function save() {
+  localStorage.setItem('bl_budget', JSON.stringify(BUDGET));
+  localStorage.setItem('bl_transactions', JSON.stringify(transactions));
+}
+
+function switchScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
   btn.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'log') renderLog();
+  if (id === 'transactions') renderTransactions();
+  if (id === 'settings') renderSettings();
 }
-function buildDashboard(){
-  const pg=document.getElementById('page-dashboard');
-  pg.innerHTML=`
-    <div class="metric-grid">
-      <div class="metric blue"><label>Monthly income</label><div class="val">${fmt(NET)}</div><div class="sub">Salary + Guard</div></div>
-      <div class="metric"><label>Total expenses</label><div class="val">${fmt(Math.abs(totalExpenses))}</div><div class="sub">All spending + debt</div></div>
-      <div class="metric"><label>Savings & investing</label><div class="val">${fmt(Math.abs(totalSavings))}</div><div class="sub">Emerg + Roth + brokerage</div></div>
-      <div class="metric green"><label>Remaining</label><div class="val">${fmt(remaining)}</div><div class="sub">Zero-based buffer</div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Monthly allocation breakdown</div>
-      <div class="chart-wrap"><canvas id="allocChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Key milestones</div>
-      <table>
-        <tr><td>May 2027</td><td><strong>Loans paid off</strong> — age 24, $850/mo freed</td><td><span class="badge badge-green">On track</span></td></tr>
-        <tr><td>Jun 2027</td><td><strong>Guard ends</strong> — pivot to $1,400/mo down payment</td><td><span class="badge badge-amber">Upcoming</span></td></tr>
-        <tr><td>~Jan 2027</td><td><strong>Emergency fund</strong> hits $5,000 target</td><td><span class="badge badge-blue">Building</span></td></tr>
-        <tr><td>Apr–May 2028</td><td><strong>Duplex purchase</strong> — age 26, $35k cash needed</td><td><span class="badge badge-amber">Planned</span></td></tr>
-      </table>
-    </div>
-    <div class="actions">
-      <button class="btn primary" onclick="exportCSV()">Export all actuals to CSV</button>
-      <button class="btn" onclick="clearActuals()">Clear all actuals</button>
-    </div>`;
-  const cats=[...new Set(BUDGET.filter(b=>!b.income&&!b.savings).map(b=>b.cat))];
-  const vals=cats.map(c=>Math.abs(BUDGET.filter(b=>b.cat===c).reduce((s,b)=>s+b.amt,0)));
-  new Chart(document.getElementById('allocChart'),{
-    type:'doughnut',
-    data:{labels:cats,datasets:[{data:vals,backgroundColor:['#185fa5','#ba7517','#1d9e75','#d4537e','#534ab7','#a32d2d','#888780'],borderWidth:0}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12},boxWidth:12,padding:12}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: $${ctx.parsed.toLocaleString()}`}}}}
-  });
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
 }
-function buildMonthPage(month){
-  const pg=document.getElementById('page-'+month);
-  pg.innerHTML=`
-    <div class="card">
-      <div class="card-title">${month} 2026 — zero-based budget</div>
-      <div class="actions" style="margin-bottom:1rem;">
-        <button class="btn primary" onclick="exportMonthCSV('${month}')">Export ${month} CSV</button>
-      </div>
-      <table><thead><tr><th style="width:40%;">Line item</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Variance</th></tr></thead>
-      <tbody id="tbody-${month}"></tbody></table>
-      <div style="margin-top:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-        <div class="metric"><label>Total income</label><div class="val" id="m-inc-${month}">${fmt(totalIncome)}</div></div>
-        <div class="metric"><label>Total expenses</label><div class="val" id="m-exp-${month}">—</div></div>
-        <div class="metric" id="m-rem-card-${month}"><label>Remaining</label><div class="val" id="m-rem-${month}">—</div></div>
-      </div>
-    </div>`;
-  renderMonthTable(month);
-}
-function renderMonthTable(month){
-  const tbody=document.getElementById('tbody-'+month);
-  const cats=[...new Set(BUDGET.map(b=>b.cat))];
-  let html='';
-  cats.forEach(cat=>{
-    const items=BUDGET.filter(b=>b.cat===cat);
-    html+=`<tr class="cat-row"><td colspan="4">${cat}</td></tr>`;
-    items.forEach(item=>{
-      const gi=BUDGET.indexOf(item);
-      const av=actuals[month][gi];
-      const an=av===''?null:parseFloat(av);
-      const va=an!==null?an-item.amt:null;
-      const ic=an===null?'':an>item.amt?'under':an<item.amt?'over':'';
-      html+=`<tr>
-        <td style="padding-left:20px;">${item.label}</td>
-        <td class="num">${fmt(item.amt)}</td>
-        <td class="num"><input type="number" class="${ic}" value="${av}" placeholder="0"
-          oninput="setActual('${month}',${gi},this.value)"></td>
-        <td class="num ${va===null?'':va>0?'pos':va<0?'neg':''}">${va!==null?fmt(va):'—'}</td>
-      </tr>`;
-    });
-    const cb=items.reduce((s,b)=>s+b.amt,0);
-    const ca=items.reduce((s,b)=>{const v=actuals[month][BUDGET.indexOf(b)];return s+(v===''?b.amt:parseFloat(v)||0);},0);
-    html+=`<tr class="sub-row"><td style="padding-left:12px;">Subtotal</td><td class="num">${fmt(cb)}</td><td class="num">${fmt(ca)}</td><td></td></tr>`;
-  });
-  tbody.innerHTML=html;
-  updateMonthTotals(month);
-}
-function setActual(month,idx,val){
-  actuals[month][idx]=val; saveActuals(); updateMonthTotals(month); updateSavingsPage();
-}
-function updateMonthTotals(month){
-  let total=0;
-  BUDGET.forEach((b,i)=>{const v=actuals[month][i];total+=(v===''?b.amt:parseFloat(v)||0);});
-  const expA=BUDGET.filter(b=>!b.income&&!b.savings).reduce((s,b)=>{const v=actuals[month][BUDGET.indexOf(b)];return s+(v===''?b.amt:parseFloat(v)||0);},0);
-  const rEl=document.getElementById('m-rem-'+month);
-  const eEl=document.getElementById('m-exp-'+month);
-  const cEl=document.getElementById('m-rem-card-'+month);
-  if(rEl){rEl.textContent=fmt(total);if(cEl)cEl.className='metric'+(total>50?' green':total<-50?' red':'');}
-  if(eEl)eEl.textContent=fmt(Math.abs(expA));
-}
-function buildLoansPage(){
-  const pg=document.getElementById('page-loans');
-  const rate=0.055/12; let bal=10000,ti=0;
-  const rows=[];
-  for(let m=0;m<24;m++){
-    const int=bal*rate,pmt=bal+int<850?bal+int:850,prin=pmt-int;
-    bal=Math.max(bal-prin,0); ti+=int;
-    const d=new Date(2026,5+m,1);
-    rows.push({m:m+1,date:d.toLocaleDateString('en-US',{month:'short',year:'numeric'}),pmt,int,prin,bal,done:bal<=0.01});
-    if(bal<=0.01)break;
+
+function kp(key) {
+  if (key === 'del') {
+    logAmount = logAmount.slice(0, -1);
+  } else if (key === '.') {
+    if (!logAmount.includes('.')) logAmount += '.';
+  } else {
+    if (logAmount.includes('.')) {
+      const dec = logAmount.split('.')[1];
+      if (dec && dec.length >= 2) return;
+    }
+    if (logAmount === '0') logAmount = key;
+    else logAmount += key;
+    if (logAmount.length > 7) logAmount = logAmount.slice(0, 7);
   }
-  pg.innerHTML=`
-    <div class="loan-grid">
-      <div class="loan-metric red-m"><label>Starting balance</label><div class="val">$10,000</div></div>
-      <div class="loan-metric"><label>Monthly payment</label><div class="val">$850</div></div>
-      <div class="loan-metric green-m"><label>Paid off</label><div class="val">${rows[rows.length-1].date}</div></div>
-    </div>
-    <div class="note-box amber" style="margin-bottom:1rem;">Total interest: ~${fmt(ti)} at 5.5%. After payoff redirect $850/mo immediately to down payment savings.</div>
-    <div class="card">
-      <div class="card-title">Amortization schedule</div>
-      <table><thead><tr><th>#</th><th>Date</th><th class="num">Payment</th><th class="num">Interest</th><th class="num">Principal</th><th class="num">Balance</th></tr></thead>
-      <tbody>${rows.map(r=>`<tr style="${r.done?'background:var(--green-bg);color:var(--green-t);font-weight:500;':''}">
-        <td>${r.m}</td><td>${r.date}</td><td class="num">${fmt(r.pmt)}</td><td class="num">${fmt(r.int)}</td><td class="num">${fmt(r.prin)}</td><td class="num">${fmt(r.bal)}</td>
-      </tr>`).join('')}</tbody></table>
-    </div>
-    <div class="note-box green">Paid off May 2027 at age 24 — before your 25th birthday in September 2027.</div>`;
+  document.getElementById('log-amount-display').textContent = logAmount || '0';
 }
-function buildSavingsPage(){
-  const pg=document.getElementById('page-savings');
-  pg.innerHTML=`
-    <div class="card" id="savings-card"><div class="card-title">Savings progress (2026)</div><div id="savings-bars"></div></div>
-    <div class="card">
-      <div class="card-title">Savings plan by phase</div>
-      <table><thead><tr><th>Bucket</th><th>Period</th><th class="num">Monthly</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Emergency fund</strong></td><td>Jun 2026 → ~Jan 2027</td><td class="num">$250/mo</td><td>Stop at $5,000</td></tr>
-        <tr><td><strong>Roth IRA</strong></td><td>Jun 2026 → May 2027</td><td class="num">$250/mo</td><td>Never pause</td></tr>
-        <tr><td><strong>Student loan</strong></td><td>Jun 2026 → May 2027</td><td class="num">$850/mo</td><td>Done May 2027</td></tr>
-        <tr style="background:var(--amber-bg);"><td><strong>Down payment</strong></td><td>Jun 2027 → May 2028</td><td class="num">$1,400/mo</td><td>Loans freed + surplus</td></tr>
-        <tr style="background:var(--amber-bg);"><td><strong>Roth IRA (max)</strong></td><td>Jun 2027 onward</td><td class="num">$583/mo</td><td>Max $7,000/yr</td></tr>
-      </tbody></table>
-    </div>
-    <div class="note-box">Down payment savings: Marcus HYSA (~4.5%), Ally (~4.5%), Fidelity CMA (~4.7%), or T-bills at TreasuryDirect.gov (~5.1%, IL state tax-exempt).</div>`;
-  updateSavingsPage();
+
+function toggleRecurring() {
+  logRecurring = !logRecurring;
+  const btn = document.getElementById('recurring-toggle');
+  btn.classList.toggle('on', logRecurring);
 }
-function updateSavingsPage(){
-  const get=(label)=>MONTHS.reduce((s,m)=>{const i=BUDGET.findIndex(b=>b.label.includes(label));const v=actuals[m][i];return s+(v===''?Math.abs(BUDGET[i].amt):Math.max(0,parseFloat(v)||0));},0);
-  const emerg=get('Emergency'); const roth=get('Roth'); const broker=get('brokerage');
-  const bars=document.getElementById('savings-bars');
-  if(!bars)return;
-  const items=[
-    {label:'Emergency fund',current:emerg,target:5000,color:'#1d9e75'},
-    {label:'Roth IRA (2026)',current:roth,target:1750,color:'#534ab7'},
-    {label:'Brokerage (2026)',current:broker,target:126*7,color:'#185fa5'},
-    {label:'Down payment (starts Jun 2027)',current:0,target:35000,color:'#ba7517'},
-  ];
-  bars.innerHTML=items.map(it=>{const p=Math.min(100,pct(it.current,it.target));return`<div class="progress-item">
-    <div class="prog-header"><span class="prog-label">${it.label}</span><span class="prog-vals">${fmt(it.current)} / ${fmt(it.target)} (${p}%)</span></div>
-    <div class="bar-wrap"><div class="bar-fill" style="width:${p}%;background:${it.color};"></div></div>
-  </div>`;}).join('');
+
+function submitLog() {
+  const amt = parseFloat(logAmount);
+  if (!amt || amt <= 0) { showToast('Enter an amount'); return; }
+  if (!selectedItem) { showToast('Pick a category'); return; }
+  const dateVal = document.getElementById('log-date').value || today();
+  const tx = {
+    id: Date.now(),
+    label: selectedItem.label,
+    cat: selectedItem.cat,
+    amount: amt,
+    date: dateVal,
+    recurring: logRecurring,
+  };
+  transactions.unshift(tx);
+  save();
+  logAmount = '';
+  logRecurring = false;
+  selectedItem = null;
+  document.getElementById('log-amount-display').textContent = '0';
+  document.getElementById('recurring-toggle').classList.remove('on');
+  renderItemPicker();
+  showToast('Logged ' + fmt(amt));
 }
-function buildRothPage(){
-  const pg=document.getElementById('page-roth');
-  const sal={24:75000,25:77600,26:80300,27:93000,28:96300,29:113000,30:117000,31:121200,32:141000,33:146000,34:151000,35:156000};
-  const mo=a=>a<=24?250:a===25?420:583;
-  let bal=0,tc=0; const data=[];
-  for(let a=24;a<=35;a++){const m=mo(a),ann=m*12;for(let i=0;i<12;i++)bal=bal*(1+0.07/12)+m;tc+=ann;data.push({age:a,sal:sal[a],mo:m,ann,bal:Math.round(bal),tc:Math.round(tc),gains:Math.round(bal-tc)});}
-  const a35=data[data.length-1];
-  pg.innerHTML=`
-    <div class="metric-grid">
-      <div class="metric" style="background:var(--purple-bg);"><label>Balance at age 35</label><div class="val" style="color:var(--purple-t);">${fmt(a35.bal)}</div><div class="sub">Tax-free forever</div></div>
-      <div class="metric"><label>Total contributed</label><div class="val">${fmt(a35.tc)}</div><div class="sub">Age 24–35</div></div>
-      <div class="metric green"><label>Tax-free gains</label><div class="val">${fmt(a35.gains)}</div><div class="sub">Never taxed</div></div>
-      <div class="metric blue"><label>Monthly at max</label><div class="val">$583</div><div class="sub">From Jun 2027</div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Roth IRA growth to age 35</div>
-      <div class="chart-wrap" style="height:240px;"><canvas id="rothChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Year-by-year projection</div>
-      <table><thead><tr><th>Age</th><th>Year</th><th class="num">Salary</th><th class="num">Monthly</th><th class="num">Annual</th><th class="num">Contributed</th><th class="num">Balance</th><th class="num">Gains</th></tr></thead>
-      <tbody>${data.map(d=>`<tr style="${d.age===35?'background:var(--purple-bg);font-weight:500;':''}${d.age===25?'background:var(--amber-bg);':''}">
-        <td>${d.age}${d.age===35?' ★':''}</td><td>${2002+d.age}</td><td class="num">${fmt(d.sal)}</td>
-        <td class="num" style="color:var(--purple-t);font-weight:500;">${fmt(d.mo)}/mo${d.mo>=583?' (max)':''}</td>
-        <td class="num">${fmt(d.ann)}</td><td class="num">${fmt(d.tc)}</td>
-        <td class="num" style="color:var(--purple-t);font-weight:500;">${fmt(d.bal)}</td>
-        <td class="num" style="color:var(--green);">${fmt(d.gains)}</td>
-      </tr>`).join('')}</tbody></table>
-    </div>
-    <div class="note-box green">Loans paid off May 2027 (age 24) → immediate ramp to $583/mo. 7% avg annual return. All gains 100% tax-free. Age 25 row (2027) = loan payoff year, max contributions begin.</div>`;
-  new Chart(document.getElementById('rothChart'),{
-    type:'bar',
-    data:{labels:data.map(d=>'Age '+d.age),datasets:[{label:'Gains',data:data.map(d=>d.gains),backgroundColor:'#AFA9EC',stack:'a'},{label:'Contributions',data:data.map(d=>d.tc),backgroundColor:'#7F77DD',stack:'a'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12},boxWidth:12}}},scales:{x:{stacked:true,ticks:{font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+
+function renderLog() {
+  document.getElementById('log-date').value = today();
+  renderItemPicker();
+}
+
+function renderItemPicker() {
+  const cats = [...new Set(BUDGET.map(b => b.cat))];
+  const container = document.getElementById('item-picker');
+  container.innerHTML = cats.map(cat => {
+    const items = BUDGET.filter(b => b.cat === cat);
+    return `<div class="picker-cat">
+      <div class="picker-cat-label">${cat}</div>
+      <div class="picker-items">${items.map(item => `
+        <button class="picker-item ${selectedItem && selectedItem.label === item.label ? 'selected' : ''}"
+          onclick="selectItem('${item.label}','${item.cat}')">${item.label}</button>
+      `).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectItem(label, cat) {
+  selectedItem = { label, cat };
+  renderItemPicker();
+}
+
+function getMonthTx(monthK) {
+  return transactions.filter(t => monthKey(t.date) === monthK);
+}
+
+function getSpentByItem(monthK) {
+  const spent = {};
+  getMonthTx(monthK).forEach(t => {
+    spent[t.label] = (spent[t.label] || 0) + t.amount;
   });
+  return spent;
 }
-function exportCSV(){
-  let csv='Month,Category,Line item,Budget,Actual,Variance\n';
-  MONTHS.forEach(m=>{BUDGET.forEach((b,i)=>{const v=actuals[m][i];const a=v===''?b.amt:(parseFloat(v)||0);csv+=`"${m}","${b.cat}","${b.label}",${b.amt},${a},${a-b.amt}\n`;});});
-  dl(csv,'ben_budget_actuals_2026.csv','text/csv');
+
+function getSpentByCat(monthK) {
+  const spent = {};
+  getMonthTx(monthK).forEach(t => {
+    spent[t.cat] = (spent[t.cat] || 0) + t.amount;
+  });
+  return spent;
 }
-function exportMonthCSV(month){
-  let csv='Category,Line item,Budget,Actual,Variance\n';
-  BUDGET.forEach((b,i)=>{const v=actuals[month][i];const a=v===''?b.amt:(parseFloat(v)||0);csv+=`"${b.cat}","${b.label}",${b.amt},${a},${a-b.amt}\n`;});
-  dl(csv,`ben_budget_${month.toLowerCase()}_2026.csv`,'text/csv');
+
+function renderDashboard() {
+  const mk = currentMonth();
+  document.getElementById('dash-month').textContent = monthLabel(mk);
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+  const spentByCat = getSpentByCat(mk);
+  const totalBudget = BUDGET.reduce((s,b) => s+b.budget, 0);
+  const totalSpent = Object.values(spentByCat).reduce((s,v) => s+v, 0);
+  const remaining = totalBudget - totalSpent;
+  const pctUsed = Math.min(100, Math.round(totalSpent/totalBudget*100));
+
+  const metricsEl = document.getElementById('dash-metrics');
+  metricsEl.innerHTML = `
+    <div class="metric ${remaining < 0 ? 'red' : remaining < totalBudget * 0.2 ? 'blue' : 'green'}">
+      <label>Remaining</label>
+      <div class="val">${fmt(remaining)}</div>
+      <div class="sub">of ${fmt(totalBudget)} budget</div>
+    </div>
+    <div class="metric">
+      <label>Spent this month</label>
+      <div class="val">${fmt(totalSpent)}</div>
+      <div class="sub">${pctUsed}% used</div>
+    </div>
+  `;
+
+  const cats = [...new Set(BUDGET.map(b => b.cat))];
+  const catsEl = document.getElementById('dash-cats');
+  catsEl.innerHTML = cats.map(cat => {
+    const catBudget = BUDGET.filter(b=>b.cat===cat).reduce((s,b)=>s+b.budget,0);
+    const catSpent = spentByCat[cat] || 0;
+    const p = Math.min(100, Math.round(catSpent/catBudget*100));
+    const over = catSpent > catBudget;
+    const warn = !over && p > 80;
+    return `<div class="cat-item">
+      <div class="cat-header">
+        <span class="cat-name" style="${over?'color:var(--red)':''}">${cat}</span>
+        <span class="cat-amounts" style="${over?'color:var(--red)':''}">${fmt(catSpent)} / ${fmt(catBudget)}</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill ${over?'over':warn?'warn':''}" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const recent = transactions.slice(0, 5);
+  const recentEl = document.getElementById('dash-recent');
+  if (recent.length === 0) {
+    recentEl.innerHTML = `<div class="empty" style="padding:1.5rem 0;">
+      <p>No transactions yet</p>
+    </div>`;
+  } else {
+    recentEl.innerHTML = recent.map(t => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:0.5px solid var(--border);">
+        <div>
+          <div style="font-size:14px;font-weight:500;">${t.label}${t.recurring?'<span class="tx-recurring">recurring</span>':''}</div>
+          <div style="font-size:12px;color:var(--text3);">${t.cat} · ${new Date(t.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+        </div>
+        <div style="font-size:15px;font-weight:500;color:var(--red);">-${fmt(t.amount)}</div>
+      </div>
+    `).join('');
+  }
 }
-function dl(content,filename,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=filename;a.click();}
-function clearActuals(){if(!confirm('Clear all actuals?'))return;MONTHS.forEach(m=>{BUDGET.forEach((_,i)=>{actuals[m][i]='';});});saveActuals();MONTHS.forEach(m=>{renderMonthTable(m);updateMonthTotals(m);});updateSavingsPage();}
-buildNav(); buildDashboard(); MONTHS.forEach(m=>buildMonthPage(m)); buildLoansPage(); buildSavingsPage(); buildRothPage();
+
+function renderTransactions() {
+  const container = document.getElementById('tx-list');
+  if (transactions.length === 0) {
+    container.innerHTML = `<div class="empty">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      <p>No transactions logged yet</p>
+    </div>`;
+    return;
+  }
+
+  const grouped = {};
+  transactions.forEach(t => {
+    if (!grouped[t.date]) grouped[t.date] = [];
+    grouped[t.date].push(t);
+  });
+
+  let html = '';
+  Object.keys(grouped).sort((a,b) => b.localeCompare(a)).forEach(date => {
+    const label = new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric'});
+    html += `<div class="tx-group-label">${label}</div>`;
+    grouped[date].forEach(t => {
+      html += `<div class="tx-item" id="tx-${t.id}" data-id="${t.id}"
+        ontouchstart="txTouchStart(event,${t.id})"
+        ontouchmove="txTouchMove(event,${t.id})"
+        ontouchend="txTouchEnd(event,${t.id})">
+        <div class="tx-left">
+          <div class="tx-label">${t.label}${t.recurring?'<span class="tx-recurring">recurring</span>':''}</div>
+          <div class="tx-meta">${t.cat}</div>
+        </div>
+        <div class="tx-amount">-${fmt(t.amount)}</div>
+        <div class="tx-delete" onclick="deleteTx(${t.id})">Delete</div>
+      </div><div style="height:6px;"></div>`;
+    });
+  });
+  container.innerHTML = html;
+}
+
+let touchStartX = {};
+function txTouchStart(e, id) { touchStartX[id] = e.touches[0].clientX; }
+function txTouchMove(e, id) {
+  const dx = e.touches[0].clientX - (touchStartX[id] || 0);
+  if (dx < -30) document.getElementById('tx-' + id)?.classList.add('swiping');
+  else document.getElementById('tx-' + id)?.classList.remove('swiping');
+}
+function txTouchEnd(e, id) {
+  const dx = e.changedTouches[0].clientX - (touchStartX[id] || 0);
+  if (dx > -50) document.getElementById('tx-' + id)?.classList.remove('swiping');
+}
+
+function deleteTx(id) {
+  if (!confirm('Delete this transaction?')) return;
+  transactions = transactions.filter(t => t.id !== id);
+  save();
+  renderTransactions();
+  showToast('Deleted');
+}
+
+function renderSettings() {
+  const container = document.getElementById('budget-settings');
+  container.innerHTML = BUDGET.map((b,i) => `
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">${b.label}</div>
+        <div class="setting-sub">${b.cat}</div>
+      </div>
+      <input class="setting-val" type="number" value="${b.budget}" min="0" step="1"
+        onchange="updateBudget(${i}, this.value)">
+    </div>
+  `).join('');
+}
+
+function updateBudget(idx, val) {
+  BUDGET[idx].budget = parseFloat(val) || 0;
+  save();
+  showToast('Budget updated');
+}
+
+function exportCSV() {
+  let csv = 'Date,Category,Item,Amount,Recurring\n';
+  transactions.forEach(t => {
+    csv += `"${t.date}","${t.cat}","${t.label}",${t.amount.toFixed(2)},${t.recurring?'yes':'no'}\n`;
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'budgetlog_transactions.csv';
+  a.click();
+  showToast('Exported');
+}
+
+function clearData() {
+  if (!confirm('Delete all transactions? This cannot be undone.')) return;
+  transactions = [];
+  save();
+  renderDashboard();
+  showToast('All data cleared');
+}
+
+load();
+renderDashboard();
+renderLog();
 </script>
 </body>
 </html>
